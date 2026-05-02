@@ -1,0 +1,38 @@
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    environment:
+      DB_HOST: bdd
+    depends_on:
+      - bdd
+    ports:
+      - 80:80
+
+  frontend:
+    container_name: acc-frontend
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    image: acc-frontend:latest
+    environment:
+      API_PROXY_TARGET: backend
+      API_PROXY_PORT: 80
+      PORT: 8080
+    ports:
+      - 8080:8080
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  bdd:
+    image: mysql:8.0
+    container_name: bdd
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: acc
+      MYSQL_USER: acc
+      MYSQL_PASSWORD: acc
+    volumes:
+      - ./backend/ap_armee_en.sql:/docker-entrypoint-initdb.d/import.sql
